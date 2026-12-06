@@ -8,13 +8,13 @@
   "theme_color": "#24558a",
   "icons": [
     {
-      "src": "icon-v32.png",
+      "src": "icon-v33.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
     },
     {
-      "src": "icon-v32.svg",
+      "src": "icon-v33.svg",
       "sizes": "any",
       "type": "image/svg+xml"
     }

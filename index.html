@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#24558a">
-<meta name="app-version" content="32">
+<meta name="app-version" content="33">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="My Points">
@@ -181,23 +181,53 @@ input:focus,select:focus,textarea:focus{outline-color:#91b5df;border-color:#4779
 #weightChart:focus-visible{outline:2px solid #4f80b8;border-radius:8px}
 .weight-point-info{background:#e7f0fb;border:1px solid #cbdcf0;border-radius:11px;padding:10px 12px;margin:9px 0 10px;color:#204d7e;font-size:13px;font-weight:650;min-height:42px}
 
+
+/* Version 33: simplified navigation and cleaner daily-use layouts */
+.tabs-shell{width:100%;overflow:visible;margin:0 0 16px}
+.tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:auto;grid-auto-flow:row;grid-auto-columns:auto;gap:7px;width:100%;overflow:visible;white-space:normal;touch-action:auto;padding:2px 0 5px}
+.tabs button{width:100%;min-width:0;max-width:none;height:auto;min-height:48px;white-space:normal;overflow-wrap:anywhere;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.15;padding:9px 4px;font-size:12px;border-radius:12px;scroll-snap-align:none}
+.tabs button:nth-child(n){grid-column:auto;grid-row:auto}
+.tabs button#moreToggle{gap:4px;background:#fff;color:var(--green);border:1px solid var(--line)}
+.tabs button#moreToggle.active{background:var(--green);color:#fff;border-color:var(--green)}
+.more-menu{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;padding:10px;margin:2px 0 8px;background:#eaf1fa;border:1px solid #d8e4f2;border-radius:14px}
+.more-menu button{min-width:0;min-height:42px;padding:8px 6px;border:1px solid #d5e1ef;border-radius:10px;background:#fff;color:#244c78;font-size:12px;font-weight:700;line-height:1.15}
+.more-menu button.active{background:#24558a;color:#fff;border-color:#24558a}
+#addfood.panel.active{display:flex;flex-direction:column;gap:0}
+#addfood #quickSavedFoodCard{order:1}
+#addfood .card:has(#barcodeVideo){order:2}
+#addfood #manualFoodCard{order:3}
+#addfood .card:has(#calcForm){order:4}
+#addfood .panel-intro{order:0}
+#addfood .card{width:100%}
+#addfood #quickSavedFoodCard{background:linear-gradient(180deg,#f4f8fe 0%,#fff 75%)}
+#addfood #quickSavedFoodCard h2,#addfood #manualFoodCard h2{color:#24558a}
+#foods .card h2{margin-bottom:10px}
+#foods .card>p.muted{margin-top:0}
+.card{box-shadow:0 2px 7px #183c320b}
+.btn,.tabs button,.more-menu button{transition:background-color .15s,border-color .15s,box-shadow .15s}
+@media(max-width:390px){.tabs{gap:5px}.tabs button{font-size:11px;padding:8px 2px;min-height:46px}.more-menu{gap:6px;padding:8px}.more-menu button{font-size:11px}}
+@media(min-width:600px){.tabs button{font-size:13px;min-height:46px}.more-menu{grid-template-columns:repeat(5,minmax(0,1fr))}}
+
 </style>
 </head>
 <body>
 <header><h1>My Points Tracker</h1><p>Personal food log · weight history · offline-ready</p></header>
 <main class="wrap">
 <div class="tabs-shell">
- <nav class="tabs" role="tablist" aria-label="Tracker sections">
+ <nav class="tabs" role="tablist" aria-label="Main tracker sections">
   <button class="active" role="tab" aria-selected="true" aria-controls="today" data-tab="today">Today</button>
-  <button role="tab" aria-selected="false" aria-controls="weight" data-tab="weight">Weight</button>
-  <button role="tab" aria-selected="false" aria-controls="addfood" data-tab="addfood">Add food</button>
+  <button role="tab" aria-selected="false" aria-controls="addfood" data-tab="addfood">Add Food</button>
   <button role="tab" aria-selected="false" aria-controls="foods" data-tab="foods">Library</button>
-  <button role="tab" aria-selected="false" aria-controls="restaurants" data-tab="restaurants">Restaurant foods</button>
+  <button role="tab" aria-selected="false" aria-controls="weight" data-tab="weight">Progress</button>
+  <button type="button" id="moreToggle" aria-expanded="false" aria-controls="moreMenu">More <span aria-hidden="true">⌄</span></button>
+ </nav>
+ <div id="moreMenu" class="more-menu hidden" aria-label="More tracker sections">
   <button role="tab" aria-selected="false" aria-controls="history" data-tab="history">History</button>
+  <button role="tab" aria-selected="false" aria-controls="restaurants" data-tab="restaurants">Restaurants</button>
   <button role="tab" aria-selected="false" aria-controls="brands" data-tab="brands">Brands</button>
   <button role="tab" aria-selected="false" aria-controls="activity" data-tab="activity">Activity</button>
   <button role="tab" aria-selected="false" aria-controls="settings" data-tab="settings">Settings</button>
- </nav>
+ </div>
 </div>
 <section id="today" class="panel active">
 <div class="panel-intro"><div class="section-kicker">DAILY TRACKING</div><h2>Today</h2><p>Your daily and weekly points, plus everything you have eaten today.</p></div>
@@ -280,9 +310,9 @@ input:focus,select:focus,textarea:focus{outline-color:#91b5df;border-color:#4779
 <div class="card"><h2>Your saved foods</h2><p class="muted">Your personal food list stays tucked away until you search for something.</p>
 <label for="savedFoodSearch">Search your saved foods</label><input id="savedFoodSearch" type="search" placeholder="Start typing a saved food…" autocomplete="off">
 <div id="savedList" class="saved-search-results" aria-live="polite"><div class="empty">Type a food name above to find it.</div></div></div>
-<div class="card"><h2>Saved foods</h2><p class="muted">Store your usual foods and their point values on this device.</p>
+<div class="card"><h2>Add a food to your library</h2><p class="muted">Save a food you use regularly, along with its Points value and serving size.</p>
 <form id="savedForm"><div class="formgrid"><div class="full"><label for="savedName">Food name</label><input id="savedName" required placeholder="e.g. Plain bagel"></div><div><label for="savedPoints">Points per serving</label><input id="savedPoints" type="number" min="0" max="99" step=".5" required placeholder="5"></div><div><label for="savedServingQty">Serving quantity</label><input id="savedServingQty" value="1" inputmode="decimal" placeholder="1"><div class="fraction-buttons" data-fraction-target="savedServingQty"><button type="button" class="tinybtn" data-fraction="1/4">¼</button><button type="button" class="tinybtn" data-fraction="1/3">⅓</button><button type="button" class="tinybtn" data-fraction="1/2">½</button><button type="button" class="tinybtn" data-fraction="3/4">¾</button><button type="button" class="tinybtn" data-fraction="1">1</button><div class="fraction-buttons" aria-label="Add a fraction to the whole-number amount"><button type="button" class="tinybtn" data-mixed-fraction="1/8">+⅛</button><button type="button" class="tinybtn" data-mixed-fraction="1/4">+¼</button><button type="button" class="tinybtn" data-mixed-fraction="1/3">+⅓</button><button type="button" class="tinybtn" data-mixed-fraction="1/2">+½</button><button type="button" class="tinybtn" data-mixed-fraction="2/3">+⅔</button><button type="button" class="tinybtn" data-mixed-fraction="3/4">+¾</button></div></div></div><div><label for="savedServingUnit">Serving measurement</label><select id="savedServingUnit"><option value="cup">Cup</option><option value="tbsp">Tablespoon</option><option value="tsp">Teaspoon</option><option value="oz">Ounce</option><option value="g">Gram</option><option value="mg">Milligram</option><option value="ml">Milliliter</option><option value="piece">Piece</option><option value="slice">Slice</option><option value="item">Item</option><option value="serving">Serving</option></select></div><p class="muted full">This defines what one listed serving means. You can then log a fraction or multiple of it.</p></div><button class="btn" style="margin-top:12px" type="submit">Save food</button></form></div>
-<div class="card"><h2>Saved Meals</h2><p class="muted">Combine saved foods into repeatable meals. Log all ingredients together with one tap.</p>
+<div class="card"><h2>Saved meals</h2><p class="muted">Combine saved foods into repeatable meals. Log all ingredients together with one tap.</p>
 <form id="mealBuilderForm"><label for="mealTitle">Meal name</label><input id="mealTitle" required placeholder="e.g. Morning yogurt bowl">
 <div class="formgrid"><div class="full"><label for="mealFoodSearch">Search foods to add</label><input id="mealFoodSearch" type="search" autocomplete="off" placeholder="Type a food name, e.g. Greek yogurt"><div id="mealFoodResults" class="muted" style="margin-top:6px" aria-live="polite">Start typing to search your saved foods and built-in library.</div><div id="mealFoodSelected" class="notice hidden" style="margin-top:8px"></div></div><div><label for="mealFoodAmount">Amount of listed serving</label><input id="mealFoodAmount" type="text" value="1" inputmode="decimal" placeholder="1/2"></div><div><label for="mealFoodMeal">Log under</label><select id="mealFoodMeal"><option>Breakfast</option><option>Lunch</option><option>Dinner</option><option>Snack</option></select></div></div>
 <div class="fraction-buttons" data-fraction-target="mealFoodAmount"><button type="button" class="tinybtn" data-fraction="1/8">⅛</button><button type="button" class="tinybtn" data-fraction="1/4">¼</button><button type="button" class="tinybtn" data-fraction="1/3">⅓</button><button type="button" class="tinybtn" data-fraction="1/2">½</button><button type="button" class="tinybtn" data-fraction="2/3">⅔</button><button type="button" class="tinybtn" data-fraction="3/4">¾</button><button type="button" class="tinybtn" data-fraction="1">1</button><div class="fraction-buttons" aria-label="Add a fraction to the whole-number amount"><button type="button" class="tinybtn" data-mixed-fraction="1/8">+⅛</button><button type="button" class="tinybtn" data-mixed-fraction="1/4">+¼</button><button type="button" class="tinybtn" data-mixed-fraction="1/3">+⅓</button><button type="button" class="tinybtn" data-mixed-fraction="1/2">+½</button><button type="button" class="tinybtn" data-mixed-fraction="2/3">+⅔</button><button type="button" class="tinybtn" data-mixed-fraction="3/4">+¾</button></div></div>
@@ -339,7 +369,7 @@ input:focus,select:focus,textarea:focus{outline-color:#91b5df;border-color:#4779
  <div class="portion-actions"><button type="button" class="btn" id="portionAdd">Add to selected date</button><button type="button" class="btn secondary" id="portionSave">Save food first</button></div>
  <p class="muted" style="margin-bottom:0;margin-top:12px">All common measures are available. For conversions between weight, volume, and item counts, enter the food-specific equivalent when prompted; density and item sizes vary by food.</p>
  </div></div>
-<div class="foot">My Points Tracker · <strong>Version 32</strong> · Data saved on this device.<br>Personal tracking tool, not affiliated with WeightWatchers. Point calculator is an estimate, not an official WeightWatchers calculator.</div>
+<div class="foot">My Points Tracker · <strong>Version 33</strong> · Data saved on this device.<br>Personal tracking tool, not affiliated with WeightWatchers. Point calculator is an estimate, not an official WeightWatchers calculator.</div>
 </main>
 <script src="https://unpkg.com/@zxing/browser@0.1.5/umd/zxing-browser.min.js"></script>
 <script>
@@ -535,10 +565,14 @@ $('weightChart').addEventListener('keydown',e=>{if(!chartPointLocations.length)r
 
 function addLog(name,points,meal,extra={},date=today()){const targetDate=date||today();data.logs.push({id:crypto.randomUUID?crypto.randomUUID():String(Date.now()+Math.random()),date:targetDate,name,points:n(points),meal:meal||'Other',...(targetDate>today()?{planned:true}:{}),...extra});save();draw()}
 const tabButtons=[...document.querySelectorAll('[data-tab]')];
+const moreToggle=$('moreToggle'),moreMenu=$('moreMenu');
+moreToggle.addEventListener('click',()=>{const open=moreMenu.classList.contains('hidden');moreMenu.classList.toggle('hidden',!open);moreToggle.setAttribute('aria-expanded',open?'true':'false')});
 tabButtons.forEach(b=>b.addEventListener('click',()=>{
  tabButtons.forEach(x=>{const active=x===b;x.classList.toggle('active',active);x.setAttribute('aria-selected',active?'true':'false')});
  document.querySelectorAll('.panel').forEach(x=>{const active=x.id===b.dataset.tab;x.classList.toggle('active',active);x.setAttribute('aria-hidden',active?'false':'true')});
- b.scrollIntoView({behavior:'smooth',block:'nearest',inline:'nearest'});
+ const moreTabs=['history','restaurants','brands','activity','settings'];
+ moreToggle.classList.toggle('active',moreTabs.includes(b.dataset.tab));
+ moreMenu.classList.add('hidden');moreToggle.setAttribute('aria-expanded','false');
  if(b.dataset.tab==='weight')draw();if(b.dataset.tab==='history')renderHistory();
 }));
 // iOS Home Screen apps can misplace the page when the software keyboard opens.
@@ -812,7 +846,7 @@ document.querySelectorAll('input[type="search"]').forEach(input=>{
 
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js?v=32', { updateViaCache: 'none' }).catch(err => console.warn('Offline setup could not be enabled:', err));
+    navigator.serviceWorker.register('./sw.js?v=33', { updateViaCache: 'none' }).catch(err => console.warn('Offline setup could not be enabled:', err));
   });
 }
 </script>
